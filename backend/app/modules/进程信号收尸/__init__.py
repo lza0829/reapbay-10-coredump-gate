@@ -247,14 +247,20 @@ def 总览(c: sqlite3.Connection) -> dict:
 
 
 def 演示复位(c: sqlite3.Connection) -> dict:
-    from app.seed import STUBS, 建表
+    from app.seed import STUBS, 建表, 迁移
+    from app.modules import 核心转储闸
 
     c.executescript(建表)
     初始化(c)
+    核心转储闸.初始化(c)
+    迁移(c)
     if c.in_transaction:
         c.commit()
-    for t in ("收尸账", "收割队列", "退出账", "信号廊"):
-        c.execute(f"DELETE FROM {t}")
+    for t in ("收尸账", "收割队列", "退出账", "信号廊", "转储闸"):
+        try:
+            c.execute(f"DELETE FROM {t}")
+        except sqlite3.OperationalError:
+            pass
     c.execute("DELETE FROM 进程树 WHERE 进程号 != '1'")
     c.execute(
         "UPDATE 进程树 SET 态='运行', 父进程号='', 更新时=? WHERE 进程号='1'",

@@ -21,7 +21,7 @@ export default function Table({ columns, rows, empty = "暂无行" }) {
             </tr>
           ) : (
             list.map((r, i) => (
-              <tr key={r.编号 ?? r.令号 ?? r.账号 ?? r.收号 ?? r.进程号 ?? i}>
+              <tr key={r.编号 ?? r.令号 ?? r.闸号 ?? r.账号 ?? r.收号 ?? r.进程号 ?? i}>
                 {columns.map((c) => (
                   <td key={c.key} className={c.className?.(r) || ""}>
                     {c.render ? c.render(r) : String(r[c.key] ?? "—")}

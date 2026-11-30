@@ -4,6 +4,7 @@ import 入口 from "./pages/入口.jsx";
 import 进程树 from "./pages/进程树.jsx";
 import 信号廊 from "./pages/信号廊.jsx";
 import 退出账 from "./pages/退出账.jsx";
+import 转储湾 from "./pages/转储湾.jsx";
 import 收尸闸 from "./pages/收尸闸.jsx";
 import 收尸验 from "./pages/收尸验.jsx";
 
@@ -12,6 +13,7 @@ const 链 = [
   ["/进程树", "进程树"],
   ["/信号廊", "信号廊"],
   ["/退出账", "退出账"],
+  ["/转储湾", "转储湾"],
   ["/收尸闸", "收尸闸"],
   ["/收尸验", "收尸验"],
 ];
@@ -25,6 +27,7 @@ export default function App() {
           <Route path="/进程树" element={<进程树 />} />
           <Route path="/信号廊" element={<信号廊 />} />
           <Route path="/退出账" element={<退出账 />} />
+          <Route path="/转储湾" element={<转储湾 />} />
           <Route path="/收尸闸" element={<收尸闸 />} />
           <Route path="/收尸验" element={<收尸验 />} />
         </Routes>

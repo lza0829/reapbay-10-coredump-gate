@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db import 连接, 预置目录
-from app.modules import 进程信号收尸
+from app.modules import 核心转储闸, 进程信号收尸
 from app.seed import 现在
 
 api = APIRouter()
@@ -22,7 +22,9 @@ def 健康():
 def 总览():
     c = 连接()
     try:
-        return 进程信号收尸.总览(c)
+        ov = 进程信号收尸.总览(c)
+        ov.update(核心转储闸.总览增项(c))
+        return ov
     finally:
         c.close()
 
@@ -108,9 +110,10 @@ def 设掩码(body: 掩码入):
 @api.get("/退出账")
 def 列退出():
     c = 连接()
-    rows = [行(r) for r in c.execute("SELECT * FROM 退出账 ORDER BY 退出时 DESC").fetchall()]
-    c.close()
-    return rows
+    try:
+        return 核心转储闸.退出账视图(c)
+    finally:
+        c.close()
 
 
 class 退出入(BaseModel):
@@ -165,7 +168,71 @@ def 收割(body: 收割入):
 def 收尸验(进程号: str | None = None):
     c = 连接()
     try:
-        return 进程信号收尸.校验收尸(c, 进程号)
+        v = 进程信号收尸.校验收尸(c, 进程号)
+        v["转储闸"] = 核心转储闸.校核(c)
+        return v
+    finally:
+        c.close()
+
+
+@api.get("/转储湾")
+def 列转储湾():
+    c = 连接()
+    try:
+        return 核心转储闸.转储湾(c)
+    finally:
+        c.close()
+
+
+@api.get("/转储闸/读口")
+def 转储读口(进程号: str):
+    c = 连接()
+    try:
+        return 核心转储闸.读口(c, 进程号)
+    except 进程信号收尸.收尸异常 as e:
+        raise HTTPException(404, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.get("/转储闸/校核")
+def 转储校核():
+    c = 连接()
+    try:
+        return 核心转储闸.校核(c)
+    finally:
+        c.close()
+
+
+class 致命退出入(BaseModel):
+    进程号: str
+    信号名: str
+    载荷名: str | None = None
+    载荷: str | None = None
+
+
+@api.post("/转储闸/致命退出")
+def 致命退出(body: 致命退出入):
+    c = 连接()
+    try:
+        return 核心转储闸.标记致命退出(c, body.进程号, body.信号名, body.载荷名, body.载荷)
+    except 进程信号收尸.收尸异常 as e:
+        raise HTTPException(409, str(e)) from e
+    finally:
+        c.close()
+
+
+class 揭闸入(BaseModel):
+    闸号: str
+
+
+@api.post("/转储闸/揭闸")
+def 揭闸(body: 揭闸入):
+    c = 连接()
+    try:
+        return 核心转储闸.揭闸(c, body.闸号)
+    except 进程信号收尸.收尸异常 as e:
+        raise HTTPException(409, str(e)) from e
     finally:
         c.close()
 

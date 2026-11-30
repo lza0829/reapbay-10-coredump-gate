@@ -25,6 +25,18 @@ export default function 信号廊() {
         </button>
         <button
           className="次"
+          onClick={() => 递("/信号廊/投递", { 目标进程号: pid, 信号名: "SIGABRT" }).then(reload)}
+        >
+          投递 SIGABRT
+        </button>
+        <button
+          className="次"
+          onClick={() => 递("/信号廊/投递", { 目标进程号: pid, 信号名: "SIGSEGV" }).then(reload)}
+        >
+          投递 SIGSEGV
+        </button>
+        <button
+          className="次"
           onClick={() => 递("/进程树/掩码", { 进程号: pid, 信号掩码: "SIGTERM" }).then(reload)}
         >
           设掩码 SIGTERM
